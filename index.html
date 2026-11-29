@@ -97,6 +97,30 @@ footer{background:#071a33;color:#93a4bc;font-size:14px;padding:28px max(5vw,16px
 footer .wrap{display:grid;gap:10px}
 footer b{color:#c9d6e8}
 
+
+/* анкета */
+.quiz{background:var(--navy);color:#fff}
+.quiz .wrap{max-width:860px}
+.quiz h2{font-size:clamp(28px,3.4vw,42px);font-weight:800}
+.quiz .q{color:#c9d6e8;margin-top:12px;font-size:18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;background:var(--navy2);border:2px solid rgba(255,255,255,.12);border-radius:16px;padding:18px;min-height:44px;transition:border-color .15s,transform .15s}
+.opt:hover{border-color:var(--gold2);transform:translateY(-2px)}
+.opt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.opt[aria-pressed=true]{border-color:var(--gold);background:#1a3d6e}
+.opt .k{width:44px;height:44px;border-radius:12px;background:rgba(230,198,92,.15);color:var(--gold2);display:grid;place-items:center;font-family:Montserrat,sans-serif;font-weight:800;font-size:20px}
+.opt[aria-pressed=true] .k{background:var(--gold);color:#0b2545}
+.opt b{display:block;font-family:Montserrat,sans-serif;font-size:18px;margin-bottom:4px}
+.opt span.t{color:#c9d6e8;font-size:15px;font-style:italic}
+.ans{margin-top:22px;background:#fff;color:#0f1b2d;border-radius:18px;padding:26px;border-left:6px solid #d9534f}
+.ans[hidden]{display:none}
+.ans .v{font-family:Montserrat,sans-serif;font-weight:800;font-size:20px;color:#c0392b;margin-bottom:8px}
+.ans p.x{font-size:17px;color:#24344a}
+.ans .go{margin-top:18px;padding-top:18px;border-top:1px solid #e3e9f1;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.ans .go p{font-weight:600;color:#0b2545;flex:1 1 260px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.ans{padding:20px}}
+@media(prefers-reduced-motion:no-preference){.ans:not([hidden]){animation:rise .4s ease both}}
+
 /* лепливо копче на телефон */
 .sticky{display:none}
 
@@ -221,6 +245,23 @@ footer b{color:#c9d6e8}
   </div>
 </section>
 
+
+<section class="band quiz" id="anketa">
+  <div class="wrap">
+    <h2>Кратка анкета: каде е вашата заштеда?</h2>
+    <p class="q">Имате заштеда. Каде е таа најдобро чувана? Изберете еден одговор.</p>
+    <div class="opts" id="opts"></div>
+    <div class="ans" id="ans" hidden aria-live="polite">
+      <div class="v" id="ansv"></div>
+      <p class="x" id="ansx"></p>
+      <div class="go">
+        <p>Постои подобар пат: професионално, регулирано и транспарентно.</p>
+        <a class="btn" href="tel:+38978435636"><svg><use href="#i-phone"/></svg>Јавете се на <span class="nowrap">078 435 636</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band sol">
   <div class="wrap">
     <div>
@@ -278,5 +319,26 @@ footer b{color:#c9d6e8}
 
 <a class="sticky" href="tel:+38978435636"><svg><use href="#i-phone"/></svg>Јавете се: <span class="nowrap">078 435 636</span></a>
 
+
+<script>
+{
+const Q=[
+{k:"1",a:"Под перница",t:"„Дома е најсигурно.“",x:"Дома парите се изложени на кражба, пожар и губење. И уште полошо: секоја година тивко и најсилно губат вредност поради инфлацијата."},
+{k:"2",a:"Во банка",t:"„Банка си е банка, а каматата е сигурна.“",x:"Банката ги чува парите, но каматата на штедењето најчесто едвај ја стига инфлацијата, а често е и пониска. Во 2022 година инфлацијата достигна речиси 20%, а каматите останаа под 2%. Тоа значи дека реално губите. Од друга страна, банката со вашите пари инвестира и заработува. Зошто таа заработка да не биде ваша?"},
+{k:"3",a:"Во акции на домашни фирми",t:"„Пријатели вложија и влогот им порасна.“",x:"Некои навистина заработуваат. Но вложување во една или две фирми, без знаење и без распределба на ризикот, е поблиску до коцка отколку до инвестиција. Покрај една успешна приказна, ретко се слуша за оние што изгубиле."},
+{k:"4",a:"Крипто системи",t:"„Гарантираат 80%, 100%, па и преку 1000% годишно.“",x:"Гаранција за огромна заработка е класичен знак за измама. Таквите системи изгледаат паметно и логично, сè додека не исчезнат заедно со парите на вложувачите. За ваквите системи ова веќе е правило."}];
+const box=document.getElementById('opts'),ans=document.getElementById('ans');
+box.innerHTML=Q.map((q,i)=>'<button class="opt" type="button" aria-pressed="false" data-i="'+i+'"><span class="k">'+q.k+'</span><span><b>'+q.a+'</b><span class="t">'+q.t+'</span></span></button>').join('');
+box.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  box.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
+  const q=Q[+b.dataset.i];
+  document.getElementById('ansv').textContent='„'+q.a+'“ не е најдобриот избор.';
+  document.getElementById('ansx').textContent=q.x;
+  ans.hidden=false;
+  if(ans.getBoundingClientRect().bottom>innerHeight)ans.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+}
+</script>
 </body>
 </html>
